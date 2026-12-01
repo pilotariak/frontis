@@ -45,6 +45,15 @@ bun run graphql:rankings:local
 bun run graphql:specialties:local
 ```
 
+`gateway/wrangler.toml` holds the production settings (`ENVIRONMENT = "production"`, `LOG_LEVEL = "warn"`): errors are
+masked and introspection is off. For local development, add these lines to your own `gateway/.dev.vars`, which
+`wrangler dev` reads and `wrangler deploy` never uploads (see `docs/how-to/howto-dev.md`):
+
+```
+ENVIRONMENT=dev
+LOG_LEVEL=debug
+```
+
 ## Database (Cloudflare D1)
 
 ```bash
@@ -78,6 +87,7 @@ Subgraphs push traces to `http://otel:4318` via OTLP HTTP.
 - Published to GraphQL Hive: `make hive-publish SERVICE=<name> HIVE_ORG=... HIVE_PROJECT=... HIVE_ENV=...`
 
 Gateway config reads the supergraph from Hive CDN. Credentials in `gateway/.dev.vars`:
+
 ```
 HIVE_CDN_ENDPOINT=...
 HIVE_CDN_TOKEN=...

@@ -17,6 +17,30 @@ bun install
 
 ## Run locally
 
+### Configure the gateway for local development
+
+`gateway/wrangler.toml` holds the production settings: `ENVIRONMENT = "production"` masks errors and disables
+introspection, and `LOG_LEVEL = "warn"` logs only warnings and errors. To get introspection, full error details and
+`debug` logs locally, add these two lines to your own `gateway/.dev.vars`:
+
+```
+ENVIRONMENT=dev
+LOG_LEVEL=debug
+```
+
+`gateway/.dev.vars` is ignored by git and already holds the gateway's secrets (`INTERNAL_SERVICE_TOKEN`,
+`HIVE_CDN_ENDPOINT`, `HIVE_CDN_TOKEN`), so add the lines to it rather than replacing the file. `wrangler dev` reads it
+and its values override the `[vars]` of `wrangler.toml`. `wrangler deploy` never uploads it. This applies to
+`bun run dev` and `bun run graphql:gateway:local`, not to the Docker setup, which does not run Wrangler.
+
+`wrangler dev` lists both values as `(hidden)` because they come from `.dev.vars`. To check them, call the health
+endpoint:
+
+```bash
+curl http://localhost:4000/healthz
+# {"status":"ok","environment":"dev"}
+```
+
 ### All at once
 
 ```bash
@@ -137,6 +161,9 @@ WORKERS_SUBDOMAIN=<your-workers-subdomain> bun run deploy
 
 This runs `compose:workers` then deploys `echo`, `specialties`, `clubs`,
 `competitions`, `categories`, `results`, and `gateway` in order.
+
+The gateway deploys from the top level of `gateway/wrangler.toml`, which holds its production settings. Do not add an
+`--env` flag: the gateway declares no Wrangler environment, and a named environment deploys to a separate Worker.
 
 ### 4. Deploy the workers
 
