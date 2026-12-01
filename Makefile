@@ -91,7 +91,7 @@ tokens-export: ## Export DESIGN.md tokens to tokens.json (W3C DTCG interchange)
 ##@ Cloudflare
 
 .PHONY: cloudflare-deploy
-cloudflare-deploy: guard-SERVICE ## Deploy service to Cloudflare workers (SERVICE=xxx [ENV=production])
+cloudflare-deploy: guard-SERVICE ## Deploy service to Cloudflare workers (SERVICE=xxx)
 	@echo -e "$(INFO)$(INFO_COLOR)[Cloudflare] Deploy $(SERVICE)$(NO_COLOR)"
 	@pushd $(SERVICE) && bunx wrangler deploy && popd
 

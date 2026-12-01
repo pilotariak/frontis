@@ -8,19 +8,24 @@ This reference documents all environment variables, Wrangler bindings, and confi
 
 ### Environment variables
 
-| Variable                      | Required   | Default                 | Description                                                        |
-| ----------------------------- | ---------- | ----------------------- | ------------------------------------------------------------------ |
-| `ENVIRONMENT`                 | no         | `dev`                   | Deployment environment identifier (`dev`, `staging`, `production`) |
-| `GRAPHQL_MAX_DEPTH`           | no         | `7`                     | Maximum allowed query depth. Deeper queries are rejected.          |
-| `GRAPHQL_MAX_TOKENS`          | no         | `1000`                  | Maximum number of tokens in a query document.                      |
-| `GRAPHQL_MAX_DIRECTIVES`      | no         | `10`                    | Maximum number of directives in a query document.                  |
-| `HIVE_CDN_ENDPOINT`           | yes (prod) | —                       | URL of the Hive CDN artifact endpoint for the supergraph SDL.      |
-| `HIVE_CDN_TOKEN`              | yes (prod) | —                       | Access token for the Hive CDN. Store as a Wrangler secret.         |
-| `LOG_LEVEL`                   | no         | `debug` (dev) / `warn` (prod) | Gateway log level. Accepted values: `debug`, `info`, `warn`, `error`. Overrides the environment default. |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | no         | `http://localhost:4318` | OTLP collector endpoint for traces and metrics.                    |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | no         | `http/protobuf`         | OTLP export protocol. Supported values: `http/protobuf`, `grpc`.   |
-| `OTEL_SERVICE_NAME`           | no         | `frontis-gateway`       | Service name reported in traces.                                   |
-| `OTEL_SERVICE_VERSION`        | no         | `0.1.0`                 | Service version reported in traces.                                |
+| Variable                      | Required   | Default                 | Description                                                                                              |
+| ----------------------------- | ---------- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| `ENVIRONMENT`                 | no         | `production`            | Deployment environment. Only `production` masks errors and disables introspection.                       |
+| `GRAPHQL_MAX_DEPTH`           | no         | `7`                     | Maximum allowed query depth. Deeper queries are rejected.                                                |
+| `GRAPHQL_MAX_TOKENS`          | no         | `1000`                  | Maximum number of tokens in a query document.                                                            |
+| `GRAPHQL_MAX_DIRECTIVES`      | no         | `10`                    | Maximum number of directives in a query document.                                                        |
+| `HIVE_CDN_ENDPOINT`           | yes (prod) | —                       | URL of the Hive CDN artifact endpoint for the supergraph SDL.                                            |
+| `HIVE_CDN_TOKEN`              | yes (prod) | —                       | Access token for the Hive CDN. Store as a Wrangler secret.                                               |
+| `LOG_LEVEL`                   | no         | `warn`                  | Gateway log level. Accepted values: `debug`, `info`, `warn`, `error`. Overrides the environment default. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | no         | `http://localhost:4318` | OTLP collector endpoint for traces and metrics.                                                          |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | no         | `http/protobuf`         | OTLP export protocol. Supported values: `http/protobuf`, `grpc`.                                         |
+| `OTEL_SERVICE_NAME`           | no         | `frontis-gateway`       | Service name reported in traces.                                                                         |
+| `OTEL_SERVICE_VERSION`        | no         | `0.1.0`                 | Service version reported in traces.                                                                      |
+
+`gateway/wrangler.toml` holds the production values (`ENVIRONMENT = "production"`, `LOG_LEVEL = "warn"`) and declares
+no Wrangler environment (`[env.*]`), so `wrangler deploy` ships them to the `frontis-gateway` Worker. For local
+development, set `ENVIRONMENT=dev` and `LOG_LEVEL=debug` in `gateway/.dev.vars`, which overrides them in `wrangler dev`
+and is never deployed: see [Configure the gateway for local development](../how-to/howto-dev.md#configure-the-gateway-for-local-development).
 
 ### Wrangler bindings
 
@@ -42,16 +47,15 @@ The gateway rate limits root `Query` fields with
 [Workers Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) bindings
 (`[[ratelimits]]`), keyed on the client IP (`CF-Connecting-IP`) and the field:
 
-| Binding           | `namespace_id` (default / production) | `limit` | `period` | Fields                                                                                        |
-| ----------------- | ------------------------------------- | ------- | -------- | --------------------------------------------------------------------------------------------- |
-| `RATE_LIMIT_LIST` | `1101` / `1103`                       | 60      | 60 s     | `categories`, `clubs`, `competitions`, `results`, `rankings`, `playerRankings`, `specialties` |
-| `RATE_LIMIT_ITEM` | `1102` / `1104`                       | 120     | 60 s     | `category`, `club`, `competition`, `result`, `teamRanking`, `specialty`                       |
+| Binding           | `namespace_id` | `limit` | `period` | Fields                                                                                        |
+| ----------------- | -------------- | ------- | -------- | --------------------------------------------------------------------------------------------- |
+| `RATE_LIMIT_LIST` | `1101`         | 60      | 60 s     | `categories`, `clubs`, `competitions`, `results`, `rankings`, `playerRankings`, `specialties` |
+| `RATE_LIMIT_ITEM` | `1102`         | 120     | 60 s     | `category`, `club`, `competition`, `result`, `teamRanking`, `specialty`                       |
 
 - `limit` counts per Cloudflare location and is approximate.
 - `period` must be `10` or `60`. `gateway/rate-limit.ts` sends `Retry-After: 60`, so keep it at `60`.
 - `namespace_id` must be unique in the Cloudflare account. Bindings that share one share their counters. azkena uses
   `1001` to `1003`.
-- Bindings are not inherited by `[env.production]`, so both environments declare them.
 - No environment variable sets these limits. To change one, edit `gateway/wrangler.toml` and redeploy.
 - Requires Wrangler 4.36.0 or later.
 
@@ -75,9 +79,10 @@ head_sampling_rate = 1
 
 Log verbosity is controlled by the `LOG_LEVEL` variable:
 
-- **`debug`** — verbose; logs all gateway internals. Default in `dev`.
+- **`debug`** — verbose; logs all gateway internals. Default when `ENVIRONMENT` is not `production`, and set in
+  `gateway/.dev.vars` for local development.
 - **`info`** — operational events only.
-- **`warn`** — warnings and errors. Default in `production`.
+- **`warn`** — warnings and errors. Default in `production`, and set in `gateway/wrangler.toml`.
 - **`error`** — errors only.
 
 In production, errors returned to GraphQL clients are masked: internal stack traces and upstream error details are hidden and replaced with a generic message. In development all error details are forwarded to the client for easier debugging.
@@ -150,11 +155,15 @@ Runs daily at 03:00 UTC.
 Sensitive values must never be stored in `wrangler.toml`. Use Wrangler secrets:
 
 ```bash
-# Set a secret for the production environment
-wrangler secret put HIVE_CDN_TOKEN --env production
+# Set a secret on the gateway Worker (frontis-gateway), from the gateway/ directory
+cd gateway
+wrangler secret put HIVE_CDN_TOKEN
 
-# List secrets for a Worker
+# List the gateway Worker's secrets
 wrangler secret list
 ```
+
+Do not pass `--env production`: the gateway declares no Wrangler environment, and a named environment targets a
+separate Worker (`frontis-gateway-production`), not the one behind the custom domain.
 
 Secrets are encrypted at rest and injected as environment variables at runtime.
