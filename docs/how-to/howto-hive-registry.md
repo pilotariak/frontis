@@ -34,7 +34,7 @@ bunx @graphql-hive/cli schema:publish \
   --registry.accessToken <YOUR_ACCESS_TOKEN> \
   --target pilotariak/frontis/development \
   --service <subgraph-name> \
-  --url https://<subgraph-worker-subdomain>.workers.dev/graphql \
+  --url https://frontis-<subgraph-name>.<workers-subdomain>.workers.dev/graphql \
   --author Pilotariak \
   subgraphs/<subgraph-name>/schema.graphql
 ```
@@ -46,7 +46,7 @@ bunx @graphql-hive/cli schema:publish \
 | `--registry.accessToken` | Registry access token from Hive (keep this secret, use an env variable) |
 | `--target`               | `org/project/environment` path (see above)                              |
 | `--service`              | The subgraph service name as registered in the supergraph composition   |
-| `--url`                  | The deployed URL of this subgraph's GraphQL endpoint                    |
+| `--url`                  | A label, never fetched: its first DNS label picks the gateway binding   |
 | `--author`               | Free-form author label (use a team name, username, or CI actor)         |
 
 ---
@@ -64,7 +64,7 @@ bunx @graphql-hive/cli schema:publish \
   --registry.accessToken $HIVE_TOKEN \
   --target $HIVE_TARGET \
   --service echo \
-  --url https://echo.$WORKERS_SUBDOMAIN.workers.dev/graphql \
+  --url https://frontis-echo.$WORKERS_SUBDOMAIN.workers.dev/graphql \
   --author Pilotariak \
   subgraphs/echo/schema.graphql
 
@@ -72,7 +72,7 @@ bunx @graphql-hive/cli schema:publish \
   --registry.accessToken $HIVE_TOKEN \
   --target $HIVE_TARGET \
   --service specialties \
-  --url https://specialties.$WORKERS_SUBDOMAIN.workers.dev/graphql \
+  --url https://frontis-specialties.$WORKERS_SUBDOMAIN.workers.dev/graphql \
   --author Pilotariak \
   subgraphs/specialties/schema.graphql
 
@@ -80,7 +80,7 @@ bunx @graphql-hive/cli schema:publish \
   --registry.accessToken $HIVE_TOKEN \
   --target $HIVE_TARGET \
   --service clubs \
-  --url https://clubs.$WORKERS_SUBDOMAIN.workers.dev/graphql \
+  --url https://frontis-clubs.$WORKERS_SUBDOMAIN.workers.dev/graphql \
   --author Pilotariak \
   subgraphs/clubs/schema.graphql
 
@@ -88,7 +88,7 @@ bunx @graphql-hive/cli schema:publish \
   --registry.accessToken $HIVE_TOKEN \
   --target $HIVE_TARGET \
   --service competitions \
-  --url https://competitions.$WORKERS_SUBDOMAIN.workers.dev/graphql \
+  --url https://frontis-competitions.$WORKERS_SUBDOMAIN.workers.dev/graphql \
   --author Pilotariak \
   subgraphs/competitions/schema.graphql
 
@@ -104,7 +104,7 @@ bunx @graphql-hive/cli schema:publish \
   --registry.accessToken $HIVE_TOKEN \
   --target $HIVE_TARGET \
   --service results \
-  --url https://results.$WORKERS_SUBDOMAIN.workers.dev/graphql \
+  --url https://frontis-results.$WORKERS_SUBDOMAIN.workers.dev/graphql \
   --author Pilotariak \
   subgraphs/results/schema.graphql
 ```

@@ -29,9 +29,15 @@ main = "index.ts"
 compatibility_date = "2026-03-13"
 compatibility_flags = ["nodejs_compat"]
 
+workers_dev = false   # the gateway calls the subgraph through its service binding
+preview_urls = true   # previews stay on, behind Cloudflare Access
+
 [dev]
 inspector_port = <unique_port>   # pick an unused port, see docs/reference/ports.md
 ```
+
+A subgraph has no public URL: no `workers.dev` URL and no custom domain. Only the gateway calls it, through
+the service binding added in step 4.
 
 ---
 
@@ -169,9 +175,13 @@ bunx @graphql-hive/cli schema:publish \
   --registry.accessToken $HIVE_TOKEN \
   --target pilotariak/frontis/development \
   --service <name> \
-  --url https://<name>.$WORKERS_SUBDOMAIN.workers.dev/graphql \
+  --url https://frontis-<name>.$WORKERS_SUBDOMAIN.workers.dev/graphql \
   --author Pilotariak \
   subgraphs/<name>/schema.graphql
 ```
+
+The gateway never fetches this URL. It reads its first DNS label, `frontis-<name>`, to pick the service binding
+from `SERVICE_BINDING_MAP` in `gateway/index.ts`. A URL whose first label is not in that map falls through to a
+network fetch, which fails because the subgraph has no public URL.
 
 See [howto-hive-registry.md](./howto-hive-registry.md) for the full publish workflow.
