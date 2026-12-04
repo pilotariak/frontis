@@ -6,6 +6,7 @@ import pkg from "../../package.json";
 import schema from "./schema.graphql" with { type: "text" };
 import { useSubgraphMetrics, withHttpMetrics } from "./metrics.js";
 import { setupTracing } from "./tracing.js";
+import { hasInternalToken } from "./internal-token.js";
 
 interface Env {
   INTERNAL_SERVICE_TOKEN: string;
@@ -38,7 +39,7 @@ const yogaFetch = withHttpMetrics((request: Request, env: Env, ctx: ExecutionCon
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    if (request.headers.get("x-internal-token") !== env.INTERNAL_SERVICE_TOKEN) {
+    if (!hasInternalToken(request, env.INTERNAL_SERVICE_TOKEN)) {
       return new Response("Forbidden", { status: 403 });
     }
     return yogaFetch(request, env, ctx);
