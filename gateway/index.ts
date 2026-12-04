@@ -228,6 +228,11 @@ export default {
       cache: supergraphCache,
       landingPage: false,
       graphiql: false,
+      // The gateway is a public API without cookies or authentication: any web
+      // page may call it (the website's WebMCP tools, Kancha web, third-party
+      // clients), but no browser should send it credentials. The default CORS
+      // echoes the caller's origin with `Access-Control-Allow-Credentials: true`.
+      cors: { origin: "*", credentials: false },
       disableIntrospection: env.ENVIRONMENT === "production" ? {} : undefined,
       plugins: () => [
         // Workers Rate Limiting bindings, declared in wrangler.toml ([[ratelimits]]).
