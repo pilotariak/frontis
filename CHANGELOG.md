@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.15.0](https://github.com/pilotariak/frontis/compare/v0.14.0...v0.15.0) (2026-12-07)
+
+
+### 🚀 Features
+
+* **leagues:** add the ffpb league and its WebDev scraper ([#108](https://github.com/pilotariak/frontis/issues/108)) ([75adde9](https://github.com/pilotariak/frontis/commit/75adde9323a9b2b0074f5a7afdca5ca7237e89e3))
+* **scheduler:** add a database inventory page to the admin ([#135](https://github.com/pilotariak/frontis/issues/135)) ([fbb6b3f](https://github.com/pilotariak/frontis/commit/fbb6b3fb1173758b3630e947b1e922d7f95c7319))
+* **scheduler:** log why a scrape failed as structured objects ([#127](https://github.com/pilotariak/frontis/issues/127)) ([40c870a](https://github.com/pilotariak/frontis/commit/40c870a669b6aba443d8e6e579b19cf0db1a35c5)), closes [#126](https://github.com/pilotariak/frontis/issues/126)
+
+
+### 🐛 Bug Fixes
+
+* compare the internal token in constant time and drop CORS credentials ([#133](https://github.com/pilotariak/frontis/issues/133)) ([d339df5](https://github.com/pilotariak/frontis/commit/d339df52c23f3508d1ab651a8be471c315611cd1))
+* **gateway:** ship production vars in the top-level wrangler config ([#132](https://github.com/pilotariak/frontis/issues/132)) ([093d1e3](https://github.com/pilotariak/frontis/commit/093d1e374a1de004d7748e38843d6a5de18cc4b0)), closes [#121](https://github.com/pilotariak/frontis/issues/121)
+* **leagues:** read every page of ffpb results tables ([#130](https://github.com/pilotariak/frontis/issues/130)) ([98e27ae](https://github.com/pilotariak/frontis/commit/98e27ae1264ee8d835ac80be4ed48d5306ebcc63)), closes [#129](https://github.com/pilotariak/frontis/issues/129)
+* **scheduler:** skip combinations the site does not offer in admin walk ([#125](https://github.com/pilotariak/frontis/issues/125)) ([052377b](https://github.com/pilotariak/frontis/commit/052377b2795284ef9c4cfdf98ac4c0cea85e791b))
+* **scheduler:** walk the combinations for an ffpb all choice in admin ([#128](https://github.com/pilotariak/frontis/issues/128)) ([9d6e4fd](https://github.com/pilotariak/frontis/commit/9d6e4fd130aa3cf40bdd59ae5cc5a086556c6d15))
+* **subgraphs:** turn off the production workers.dev URL of every subgraph ([#134](https://github.com/pilotariak/frontis/issues/134)) ([0a89d07](https://github.com/pilotariak/frontis/commit/0a89d075eb70d95368334c2c8f43a9aa7ababfbc))
+
 ## [0.14.0](https://github.com/pilotariak/frontis/compare/v0.13.0...v0.14.0) (2026-11-25)
 
 
