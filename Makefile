@@ -68,7 +68,7 @@ typecheck: ## Type-check every workspace with tsc
 ##@ Design System
 
 .PHONY: tokens
-tokens: ## Generate the :root tokens of gateway/index.html and the scheduler admin page from DESIGN.md
+tokens: ## Generate the :root tokens of gateway/index.html and the scheduler admin and inventory pages from DESIGN.md
 	@echo -e "$(INFO)$(INFO_COLOR)[Tokens] Generating page tokens from DESIGN.md$(NO_COLOR)"
 	python3 hack/gen-design-tokens.py
 

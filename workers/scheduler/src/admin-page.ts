@@ -98,6 +98,17 @@ export function renderAdminPage(leagues: string[], version: string): string {
     }
     .title { font-weight: 700; color: var(--ink); }
     .title span { color: var(--muted); font-weight: 500; }
+    .nav { display: flex; gap: 4px; margin-left: 24px; }
+    .nav a {
+      padding: 6px 12px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); background: var(--surface-alt); }
+    .nav a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
     .version {
       margin-left: auto;
       font-size: 12px;
@@ -287,6 +298,8 @@ export function renderAdminPage(leagues: string[], version: string): string {
 
     @media (max-width: 767px) {
       header { padding: 0 16px; }
+      .nav { margin-left: 8px; }
+      .version { display: none; }
       main { padding: 24px 16px 48px; }
       .card { padding: 20px; }
       .output, details.card { padding: 0; }
@@ -301,6 +314,10 @@ export function renderAdminPage(leagues: string[], version: string): string {
   <header>
     <div class="logo" aria-hidden="true">F</div>
     <div class="title">Frontis Scheduler <span>· Admin</span></div>
+    <nav class="nav" aria-label="Pages">
+      <a href="/admin" aria-current="page">Load data</a>
+      <a href="/admin/inventory">Inventory</a>
+    </nav>
     <div class="version">v${version}</div>
   </header>
 

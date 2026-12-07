@@ -7,7 +7,7 @@ DESIGN.md frontmatter is the single source of truth for every design token.
 This script renders the CSS custom properties the pages rely on (`--red`,
 `--cream`, `--font`, …) from those tokens, so no stylesheet can drift from the
 documented design system. The pages are the gateway landing page and the
-scheduler admin page, whose HTML lives in a TypeScript string.
+scheduler admin and inventory pages, whose HTML lives in TypeScript strings.
 
 Colour variables come from the standard `colors:` block; the two font-stack
 variables come from `typography.<level>.fontFamily`.
@@ -32,6 +32,7 @@ DESIGN = ROOT / "DESIGN.md"
 PAGES = [
     ROOT / "gateway" / "index.html",
     ROOT / "workers" / "scheduler" / "src" / "admin-page.ts",
+    ROOT / "workers" / "scheduler" / "src" / "inventory-page.ts",
 ]
 
 # Source of each CSS variable's value in the frontmatter:

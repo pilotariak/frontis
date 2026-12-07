@@ -1,8 +1,9 @@
 import { handleAdmin } from "./admin";
+import { handleInventory } from "./inventory";
 import { log, logRouteDone, logRouteError } from "./log";
 import { BadRequestError } from "./params";
 import { scrapeRankings } from "./rankings";
-import { scrapeInfos, scrapeResults } from "./scraper";
+import { CRON_LEAGUES, scrapeInfos, scrapeResults } from "./scraper";
 import type { Env } from "./types";
 import { version } from "../../../package.json";
 
@@ -59,6 +60,10 @@ export default {
     // ── /admin, /admin/competitions, /admin/options, /admin/league ─────────────
     const admin = await handleAdmin(req, url, env, version);
     if (admin) return admin;
+
+    // ── /admin/inventory, /admin/inventory/league, /admin/inventory/competition
+    const inventory = await handleInventory(url, env, version);
+    if (inventory) return inventory;
 
     // ── /scrape_infos ──────────────────────────────────────────────────────────
     if (url.pathname === "/scrape_infos") {
@@ -382,6 +387,9 @@ export default {
 ${bold("/admin")}           — web page to bootstrap a league, or to pick a league, competition, specialty and category, then run /scrape_results or /scrape_rankings
   ${gray(`${base}/admin`)}
 
+${bold("/admin/inventory")} — web page listing, per league, what D1 holds: competitions with and without results or rankings
+  ${gray(`${base}/admin/inventory`)}
+
 ${bold("/scrape_infos")}   — fetch form options (competitions, specialties, clubs, categories, phases) of a competition (source_id, none = site default)
   ${gray(`${base}/scrape_infos?league=lcapb`)}
   ${gray(`${base}/scrape_infos?league=lcapb&competition=20260501`)}
@@ -406,8 +414,6 @@ Supported leagues: ${yellow("lcapb")}  ${yellow("lidfpb")}
     ctx.waitUntil(runNightlyScrape(env));
   },
 } satisfies ExportedHandler<Env>;
-
-const CRON_LEAGUES = ["lcapb", "lidfpb"];
 
 /**
  * Nightly job: refresh results for every enabled competition of each league,
