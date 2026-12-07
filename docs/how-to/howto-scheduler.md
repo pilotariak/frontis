@@ -123,6 +123,49 @@ competition only when the request names it, and loading results skips a result w
 not in D1. The walk goes from the oldest competition to the newest: the last save of a
 category or a phase sets its name, so the current season's labels win.
 
+### Check what D1 holds
+
+The **Inventory** page, `/admin/inventory`, shows what D1 holds for each league the scheduler supports, and what it
+does not. Open it from the **Inventory** link in the header of `/admin`. It reads D1 only, until you open a competition.
+
+`/scrape_infos` stores every competition the league site lists. A competition in D1 with no result and no ranking was
+therefore never scraped. The list is as fresh as the last `/scrape_infos`: a season the site added since is not in D1,
+so the page cannot show it. [Bootstrap the league](#bootstrap-a-league) with the site default competition to add it.
+
+1. Each league has a card: its name, or **Not registered**, how many of its competitions in D1 are loaded, its results
+   and rankings, and whether the nightly cron refreshes it. Only `lcapb` and `lidfpb` have a nightly run. A card shows
+   its error alone when the league's D1 fails, for example when its migrations were not applied.
+2. Choose a league. Its summary counts the competitions, the loaded ones, the results, the rankings (final, or
+   provisional while no team is `Champion`) and the lookup rows. The table lists every competition, newest first, with:
+
+   | Column   | Shows                                                                                   |
+   | -------- | --------------------------------------------------------------------------------------- |
+   | Results  | The results stored, how many specialties and categories they cover, those without score |
+   | Matches  | The first and last match dates stored                                                   |
+   | Rankings | The rankings stored, one per specialty and category, final or provisional               |
+   | Status   | **Results and rankings**, **Results only**, **Rankings only** or **Not loaded**         |
+
+   **Refreshed nightly** marks a competition the cron scrapes again. In a league without a nightly run, the badge reads
+   **Enabled**: results were saved once. Filter on **Loaded** or **Not loaded**, or by name or source id.
+3. Click **Detail** on a competition. A grid opens under it, one row per specialty and one column per category, for
+   **Match results** or **Rankings**. Each cell holds the count stored in D1. The page asks `/admin/options` what the
+   league site offers for this competition:
+
+   | Cell           | Meaning                                             |
+   | -------------- | --------------------------------------------------- |
+   | A green count  | Stored in D1                                        |
+   | An amber count | A ranking still provisional: no `Champion` yet      |
+   | `·`            | Offered by the league site, nothing in D1           |
+   | Hatched        | Not offered by the league site for this competition |
+
+   A specialty does not always offer every category: a `·` cell may not exist on the site. The **Every combination**
+   walk of `/admin` skips those. A specialty or category the site offers but D1 does not know is listed above the grid:
+   bootstrap the league with this competition as its scope. When the league site does not answer, the grid shows what
+   D1 holds alone.
+
+The schema keeps no ingestion time: the match dates are the only time the page can show. The URL keeps the league and
+the competition, so you can share it.
+
 ### Limits and errors
 
 A rankings request for every specialty and every category can exceed the 35 pages one call may
@@ -133,7 +176,7 @@ probably expired: reload the page.
 
 ### JSON routes
 
-The page reads these JSON routes, which you can also call yourself:
+The pages read these JSON routes, which you can also call yourself:
 
 | Route                                                          | Returns                                                                                               |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -141,6 +184,8 @@ The page reads these JSON routes, which you can also call yourself:
 | `GET /admin/options?league=lcapb&competition=2&script=results` | `{ specialties: [{ id, name }], categories: [{ id, name }] }`, `id` null when not in D1               |
 | `GET /admin/league?league=lcapb`                               | `{ acronym, url, name }`, `name` null when the league is not registered                               |
 | `POST /admin/league?league=lcapb` with `{"name": "..."}`       | The same, after an upsert of the league row with the scraper's URL                                    |
+| `GET /admin/inventory/league?league=lcapb`                     | `{ league, name, url, nightly, lookups, competitions }`, each one with its results and rankings       |
+| `GET /admin/inventory/competition?league=lcapb&competition=2`  | `{ competition, results, rankings, specialties, categories }`, counts per specialty and category      |
 
 `script` is `results` or `rankings`. A wrong parameter, or a competition the league site does not
 list, is an HTTP 400 with `{ error }`. `POST /admin/league` takes a JSON body: a missing or empty

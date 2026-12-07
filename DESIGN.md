@@ -2,9 +2,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Machine-readable design tokens (design.md standard, https://design.md).
 # Source of truth for the `:root { … }` custom-property block of
-# gateway/index.html and of the scheduler admin page
-# (workers/scheduler/src/admin-page.ts). Human-readable rationale lives in the
-# markdown body. Edit here, then run `make tokens` to regenerate both blocks.
+# gateway/index.html and of the scheduler admin and inventory pages
+# (workers/scheduler/src/admin-page.ts, inventory-page.ts). Human-readable
+# rationale lives in the markdown body. Edit here, then run `make tokens` to
+# regenerate every block.
 # ─────────────────────────────────────────────────────────────────────────────
 
 version: alpha
@@ -543,8 +544,8 @@ Every focusable element gets `outline: 2px solid primary; outline-offset: 3px; b
 - ✅ Reuse `text-primary` for dark surfaces (code block, footer) instead of introducing a new black.
 - ✅ Switch text from white to `text-primary` / `text-muted` as soon as content leaves the hero gradient.
 - ✅ Respect `prefers-reduced-motion`; every animation must have a reduced fallback.
-- ✅ Edit `DESIGN.md` first, then run `make tokens`; never hand-edit the `:root` block of `gateway/index.html` or
-  `workers/scheduler/src/admin-page.ts`.
+- ✅ Edit `DESIGN.md` first, then run `make tokens`; never hand-edit the `:root` block of `gateway/index.html`,
+  `workers/scheduler/src/admin-page.ts` or `workers/scheduler/src/inventory-page.ts`.
 
 ### Don't
 

@@ -20,6 +20,12 @@ export const scrapers: Record<string, LeagueScraper> = {
   ffpb: new FfpbScraper(),
 };
 
+/**
+ * Leagues whose enabled competitions the nightly cron refreshes. In any other
+ * league, `enabled = 1` only means that results were saved once.
+ */
+export const CRON_LEAGUES = ["lcapb", "lidfpb"];
+
 type DatabaseBinding = Extract<keyof Env, `DB_LEAGUE_${string}`>;
 
 export function getDatabase(env: Env, league: string): D1Database {

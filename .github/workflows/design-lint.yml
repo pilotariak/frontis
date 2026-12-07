@@ -11,6 +11,7 @@ on:
       - "DESIGN.md"
       - "gateway/index.html"
       - "workers/scheduler/src/admin-page.ts"
+      - "workers/scheduler/src/inventory-page.ts"
       - "hack/gen-design-tokens.py"
       - ".github/workflows/design-lint.yml"
   push:
@@ -20,6 +21,7 @@ on:
       - "DESIGN.md"
       - "gateway/index.html"
       - "workers/scheduler/src/admin-page.ts"
+      - "workers/scheduler/src/inventory-page.ts"
       - "hack/gen-design-tokens.py"
       - ".github/workflows/design-lint.yml"
 

@@ -32,7 +32,7 @@ export function adminLeagues(env: Env): string[] {
   return Object.keys(scrapers).filter((league) => `DB_LEAGUE_${league.toUpperCase()}` in env);
 }
 
-function checkLeague(env: Env, league: string | null): string {
+export function checkLeague(env: Env, league: string | null): string {
   if (!league) throw new BadRequestError("missing required parameter: league");
   if (!adminLeagues(env).includes(league)) throw new BadRequestError(`Unsupported league: ${league}`);
   return league;
